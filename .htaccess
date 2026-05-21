@@ -1,0 +1,15 @@
+<IfModule mod_rewrite.c>
+Options -MultiViews
+RewriteEngine On
+
+# Разрешаем прямой доступ к существующим файлам и папкам
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Все запросы к /api/ — НЕ перенаправлять на index.html
+RewriteRule ^api/ - [L]
+
+# Всё остальное (Vue-роутер) → index.html
+RewriteRule ^ index.html [L]
+</IfModule>
