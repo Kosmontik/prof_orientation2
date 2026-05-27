@@ -792,7 +792,6 @@ const RepDashboard = {
             const dayAgo = new Date(); dayAgo.setDate(dayAgo.getDate() - 1);
             let newCount = 0;
             const recent = [];
-            // ИСПРАВЛЕНО: используем this.$userState.user вместо userStore.user
             const currentUserId = this.$userState.user?.id;
             for (const chat of chatArr) {
                 const msgs = await makeRequest(`/chats.php?action=messages&chat_id=${chat.id}`);
