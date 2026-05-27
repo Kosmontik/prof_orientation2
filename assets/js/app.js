@@ -1154,7 +1154,7 @@ const AdminUsers = {
         },
         async deleteUser(id) {
             if (!await showConfirm('Удалить пользователя?')) return;
-            await makeRequest(`/admin/usersAdmin.php?id=${id}`, { method: 'DELETE' });
+            await makeRequest('/admin/usersAdmin.php', { method: 'DELETE', body: { id } });
             await this.loadUsers();
         },
         roleLabel(role) {
@@ -1274,7 +1274,7 @@ const AdminSpecialties = {
         },
         async deleteItem(id) {
             if (!await showConfirm('Удалить специальность? Будут удалены все связанные вопросы, колледжи, компании.')) return;
-            await makeRequest(`/admin/specialtiesAdmin.php?id=${id}`, { method: 'DELETE' });
+            await makeRequest('/admin/specialtiesAdmin.php', { method: 'DELETE', body: { id } });
             await this.load();
         }
     },
@@ -1368,7 +1368,7 @@ const AdminColleges = {
         },
         async deleteItem(id) {
             if (!await showConfirm('Удалить колледж?')) return;
-            await makeRequest(`/admin/collegesAdmin.php?id=${id}`, { method: 'DELETE' });
+            await makeRequest('/admin/collegesAdmin.php', { method: 'DELETE', body: { id } });
             await this.load();
         }
     },
@@ -1480,7 +1480,7 @@ const AdminCompanies = {
         },
         async deleteItem(id) {
             if (!await showConfirm('Удалить компанию?')) return;
-            await makeRequest(`/admin/companiesAdmin.php?id=${id}`, { method: 'DELETE' });
+            await makeRequest('/admin/companiesAdmin.php', { method: 'DELETE', body: { id } });
             await this.load();
         }
     },
@@ -1608,7 +1608,7 @@ const AdminTests = {
         },
         async deleteQuestion(id) {
             if (!await showConfirm('Удалить вопрос? Все варианты ответов также будут удалены.')) return;
-            await makeRequest(`/admin/testsAdmin.php?action=question&id=${id}`, { method: 'DELETE' });
+            await makeRequest(`/admin/testsAdmin.php?action=question`, { method: 'DELETE', body: { id } });
             await this.load();
         }
     },
@@ -1671,16 +1671,24 @@ const AdminTests = {
                             <option v-for="s in specialties" :key="s.id" :value="s.id">{{ s.name }}</option>
                         </select>
                     </div>
-                    <h4>Варианты ответов</h4>
-                    <div v-for="(opt, idx) in form.options" :key="idx" class="option-row">
-                        <input v-model="opt.text" placeholder="Текст варианта" style="flex:2">
-                        <select v-if="form.level == 1" v-model="opt.weight_specialty_id" style="flex:1">
-                            <option :value="null">— Вес (специальность) —</option>
-                            <option v-for="s in specialties" :key="s.id" :value="s.id">{{ s.name }}</option>
-                        </select>
-                        <button class="btn-outline" @click="removeOption(idx)">Удалить</button>
+                    <div class="answers-block">
+                        <div class="answers-block-title">
+                            Варианты ответов
+                            <span class="answers-count-badge">{{ form.options.length }}</span>
+                        </div>
+                        <div class="options-list">
+                            <div v-for="(opt, idx) in form.options" :key="idx" class="option-row">
+                                <span class="option-num">{{ idx + 1 }}</span>
+                                <input class="option-text-input" v-model="opt.text" placeholder="Текст варианта">
+                                <select v-if="form.level == 1" class="option-weight-select" v-model="opt.weight_specialty_id">
+                                    <option :value="null">— Вес (специальность) —</option>
+                                    <option v-for="s in specialties" :key="s.id" :value="s.id">{{ s.name }}</option>
+                                </select>
+                                <button class="btn-remove-option" @click="removeOption(idx)">✕ Удалить</button>
+                            </div>
+                        </div>
+                        <button class="btn-add-option" @click="addOption">+ Добавить вариант</button>
                     </div>
-                    <button class="btn-outline" @click="addOption">+ Добавить вариант</button>
                     <div class="modal-actions">
                         <button class="btn" @click="save">Сохранить</button>
                         <button class="btn-outline" @click="closeModal">Отмена</button>

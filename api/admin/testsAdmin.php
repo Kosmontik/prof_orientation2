@@ -12,6 +12,17 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
 $action = $_GET['action'] ?? '';
 $method = $_SERVER['REQUEST_METHOD'];
 
+// Поддержка метода-override: клиент шлёт POST с полем _method
+if ($method === 'POST') {
+    $rawInput = file_get_contents('php://input');
+    $overrideData = json_decode($rawInput, true);
+    if (!empty($overrideData['_method'])) {
+        $method = strtoupper($overrideData['_method']);
+    }
+    // Сохраняем декодированные данные чтобы не читать php://input повторно
+    $GLOBALS['_INPUT'] = $overrideData;
+}
+
 if ($action === 'questions' && $method === 'GET') {
     $level = $_GET['level'] ?? null;
     $specialty_id = $_GET['specialty_id'] ?? null;
@@ -58,7 +69,7 @@ if ($action === 'question' && $method === 'GET' && isset($_GET['id'])) {
 }
 
 if ($action === 'question' && $method === 'POST') {
-    $data = json_decode(file_get_contents('php://input'), true);
+    $data = $GLOBALS['_INPUT'] ?? json_decode(file_get_contents('php://input'), true);
     if (empty($data['text']) || empty($data['level'])) {
         http_response_code(400);
         echo json_encode(['error' => 'Missing required fields']);
@@ -88,7 +99,7 @@ if ($action === 'question' && $method === 'POST') {
 }
 
 if ($action === 'question' && $method === 'PUT') {
-    $data = json_decode(file_get_contents('php://input'), true);
+    $data = $GLOBALS['_INPUT'] ?? json_decode(file_get_contents('php://input'), true);
     if (empty($data['id'])) {
         http_response_code(400);
         echo json_encode(['error' => 'Question ID required']);
@@ -118,8 +129,14 @@ if ($action === 'question' && $method === 'PUT') {
     exit;
 }
 
-if ($action === 'question' && $method === 'DELETE' && isset($_GET['id'])) {
-    $id = $_GET['id'];
+if ($action === 'question' && $method === 'DELETE') {
+    $data = $GLOBALS['_INPUT'] ?? [];
+    $id = $_GET['id'] ?? $data['id'] ?? null;
+    if (!$id) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Question ID required']);
+        exit;
+    }
     $stmt = $pdo->prepare("DELETE FROM test_questions WHERE id = ?");
     $stmt->execute([$id]);
     echo json_encode(['success' => true]);
