@@ -12,11 +12,16 @@ if ($action === 'register') {
     $name = $data['name'];
     $role = $data['role'] ?? 'student';
 
-    $stmt = $pdo->prepare("INSERT INTO users (email, password, name, role) VALUES (?, ?, ?, ?)");
-    if ($stmt->execute([$email, $password, $name, $role])) {
+    try {
+        $stmt = $pdo->prepare("INSERT INTO users (email, password, name, role) VALUES (?, ?, ?, ?)");
+        $stmt->execute([$email, $password, $name, $role]);
         echo json_encode(['success' => true, 'message' => 'Регистрация успешна']);
-    } else {
-        echo json_encode(['success' => false, 'message' => 'Ошибка регистрации']);
+    } catch (PDOException $e) {
+        if ($e->getCode() === '23000') {
+            echo json_encode(['success' => false, 'message' => 'Этот адрес электронной почты уже занят']);
+        } else {
+            echo json_encode(['success' => false, 'message' => 'Ошибка регистрации']);
+        }
     }
 } elseif ($action === 'login') {
     $data = json_decode(file_get_contents('php://input'), true);

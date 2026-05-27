@@ -159,26 +159,83 @@ const LoginPage = {
 
 const RegisterPage = {
     data() {
-        return { name: '', email: '', password: '', role: 'student', message: '' };
+        return {
+            name: '', email: '', password: '', role: 'student',
+            message: '', messageType: '',
+            loading: false,
+            errors: { name: '', email: '', password: '' }
+        };
     },
     methods: {
+        validate() {
+            this.errors = { name: '', email: '', password: '' };
+            let valid = true;
+            if (!this.name.trim()) {
+                this.errors.name = 'Введите имя';
+                valid = false;
+            }
+            if (!this.email.trim()) {
+                this.errors.email = 'Введите адрес электронной почты';
+                valid = false;
+            } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email.trim())) {
+                this.errors.email = 'Некорректный адрес электронной почты';
+                valid = false;
+            }
+            if (!this.password) {
+                this.errors.password = 'Введите пароль';
+                valid = false;
+            } else if (this.password.length < 6) {
+                this.errors.password = 'Пароль должен содержать не менее 6 символов';
+                valid = false;
+            }
+            return valid;
+        },
         async doRegister() {
-            const res = await register(this.name, this.email, this.password, this.role);
-            if (res.success) {
-                this.message = 'Регистрация успешна. Теперь вы можете войти.';
-                setTimeout(() => this.$router.push('/login'), 2000);
-            } else {
-                this.message = res.message;
+            this.message = '';
+            if (!this.validate()) return;
+            this.loading = true;
+            try {
+                const res = await register(this.name.trim(), this.email.trim(), this.password, this.role);
+                if (res.success) {
+                    this.message = 'Регистрация успешна! Сейчас вы будете перенаправлены на страницу входа.';
+                    this.messageType = 'success';
+                    setTimeout(() => this.$router.push('/login'), 2500);
+                } else {
+                    const msg = (res.message || '').toLowerCase();
+                    if (msg.includes('email') || msg.includes('почт') || msg.includes('exist') || msg.includes('занят') || msg.includes('duplicate') || msg.includes('already')) {
+                        this.errors.email = 'Этот адрес электронной почты уже занят';
+                    } else {
+                        this.message = res.message || 'Произошла ошибка при регистрации';
+                        this.messageType = 'error';
+                    }
+                }
+            } catch(e) {
+                this.message = 'Ошибка соединения с сервером';
+                this.messageType = 'error';
+            } finally {
+                this.loading = false;
             }
         }
     },
     template: `
         <div class="page-card">
             <h2 class="page-title">Регистрация</h2>
-            <form @submit.prevent="doRegister">
-                <div class="form-group"><label>Имя</label><input type="text" v-model="name" required></div>
-                <div class="form-group"><label>Email</label><input type="email" v-model="email" required></div>
-                <div class="form-group"><label>Пароль</label><input type="password" v-model="password" required></div>
+            <form @submit.prevent="doRegister" novalidate>
+                <div class="form-group">
+                    <label>Имя</label>
+                    <input type="text" v-model="name" :class="{ 'input-error': errors.name }" placeholder="Ваше имя">
+                    <span v-if="errors.name" class="field-error"><i class="fas fa-exclamation-circle"></i> {{ errors.name }}</span>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" v-model="email" :class="{ 'input-error': errors.email }" placeholder="example@mail.ru">
+                    <span v-if="errors.email" class="field-error"><i class="fas fa-exclamation-circle"></i> {{ errors.email }}</span>
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" v-model="password" :class="{ 'input-error': errors.password }" placeholder="Минимум 6 символов">
+                    <span v-if="errors.password" class="field-error"><i class="fas fa-exclamation-circle"></i> {{ errors.password }}</span>
+                </div>
                 <div class="form-group">
                     <label>Роль</label>
                     <select v-model="role">
@@ -186,8 +243,14 @@ const RegisterPage = {
                         <option value="company_rep">Представитель компании</option>
                     </select>
                 </div>
-                <button class="btn" type="submit">Зарегистрироваться</button>
-                <p v-if="message">{{ message }}</p>
+                <div v-if="message" :class="['form-message', 'form-message--' + messageType]">
+                    <i :class="messageType === 'success' ? 'fas fa-check-circle' : 'fas fa-times-circle'"></i>
+                    {{ message }}
+                </div>
+                <button class="btn" type="submit" :disabled="loading">
+                    <i v-if="loading" class="fas fa-spinner fa-spin"></i>
+                    {{ loading ? 'Регистрация...' : 'Зарегистрироваться' }}
+                </button>
             </form>
             <p>Уже есть аккаунт? <router-link to="/login">Войдите</router-link></p>
         </div>
@@ -1935,7 +1998,6 @@ app.mount('#app');
                     } else {
                         header.classList.remove('header--hidden');
                     }
-
                     // Sticky sidebar
                     const sidebar = document.querySelector('.sidebar');
                     if (sidebar) {

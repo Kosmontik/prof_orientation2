@@ -969,7 +969,7 @@ footer {
 .toast-close {
     flex-shrink: 0; background: none; border: none; cursor: pointer;
     color: var(--ink-faint); font-size: 0.88rem; padding: 0 0 0 0.4rem;
-    line-height: 1; transition: color var(--transition); margin-top: 1px;
+    line-height: 1; transition: lor var(--transition); margin-top: 1px;
 }
 .toast-close:hover { color: var(--ink); }
 .toast-enter-from { opacity: 0; transform: translateX(60px); }
@@ -1471,4 +1471,45 @@ html, body {
     .toast { min-width: unset; max-width: 100%; padding: 0.8rem 0.85rem; }
 
     footer { text-align: center; font-size: 0.78rem; padding: 0.75rem 1rem; }
+}
+
+/* в”Ђв”Ђ Р’Р°Р»РёРґР°С†РёСЏ С„РѕСЂРј в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ */
+.input-error {
+    border-color: #e05555 !important;
+    box-shadow: 0 0 0 3px rgba(224, 85, 85, 0.12) !important;
+}
+
+.field-error {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #e05555;
+}
+
+.field-error i { font-size: 0.78rem; }
+
+.form-message {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.form-message--success {
+    background: #edfaf3;
+    color: var(--green-deep);
+    border: 1.5px solid rgba(44,156,110,0.3);
+}
+
+.form-message--error {
+    background: #fef2f2;
+    color: #c0392b;
+    border: 1.5px solid rgba(224,85,85,0.3);
 }
