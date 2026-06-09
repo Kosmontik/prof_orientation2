@@ -517,8 +517,11 @@ const TestWizard = {
                 <h3>Шаг 1: Поверхностный тест (вопрос {{ currentIndex + 1 }} из {{ totalLevel1 }})</h3>
                 <div v-if="currentQuestion" class="question">
                     <p><strong>{{ currentQuestion.text }}</strong></p>
-                    <div v-for="opt in currentQuestion.options" :key="opt.id" class="option">
-                        <label>
+                    <div v-for="opt in currentQuestion.options" :key="opt.id"
+                         class="option"
+                         :class="{ selected: answers[currentQuestion.id] === opt.id }"
+                         @click="answers[currentQuestion.id] = opt.id">
+                        <label @click.stop>
                             <input type="radio" :name="'q' + currentQuestion.id" :value="opt.id" v-model="answers[currentQuestion.id]">
                             {{ opt.text }}
                         </label>
@@ -535,8 +538,11 @@ const TestWizard = {
                 <h3>Шаг 2: Углублённый тест по направлению "{{ recSpecName }}" (вопрос {{ currentIndex + 1 }} из {{ totalLevel2 }})</h3>
                 <div v-if="currentQuestion" class="question">
                     <p><strong>{{ currentQuestion.text }}</strong></p>
-                    <div v-for="opt in currentQuestion.options" :key="opt.id" class="option">
-                        <label>
+                    <div v-for="opt in currentQuestion.options" :key="opt.id"
+                         class="option"
+                         :class="{ selected: answers[currentQuestion.id] === opt.id }"
+                         @click="answers[currentQuestion.id] = opt.id">
+                        <label @click.stop>
                             <input type="radio" :name="'q' + currentQuestion.id" :value="opt.id" v-model="answers[currentQuestion.id]">
                             {{ opt.text }}
                         </label>
@@ -916,10 +922,45 @@ const RepProfile = {
             this.form.newPassword = '';
             this.editing = false;
         },
+        onPhoneInput(e) {
+            let v = e.target.value.replace(/\D/g, '');
+            if (v.startsWith('8')) v = '7' + v.slice(1);
+            if (v.startsWith('7')) {
+                let m = v.match(/^(\d)(\d{0,3})(\d{0,3})(\d{0,2})(\d{0,2})$/);
+                if (m) {
+                    let out = '+' + m[1];
+                    if (m[2]) out += ' (' + m[2];
+                    if (m[2].length === 3) out += ') ';
+                    if (m[3]) out += m[3];
+                    if (m[3].length === 3) out += '-';
+                    if (m[4]) out += m[4];
+                    if (m[4].length === 2) out += '-';
+                    if (m[5]) out += m[5];
+                    this.form.phone = out;
+                    e.target.value = out;
+                    return;
+                }
+            }
+            this.form.phone = e.target.value;
+        },
+        onPositionInput(e) {
+            // Только буквы (рус/лат), цифры, пробел, дефис, точка, запятая
+            let v = e.target.value.replace(/[^a-zA-Zа-яА-ЯёЁ0-9 \-.,()]/g, '');
+            this.form.position = v;
+            e.target.value = v;
+        },
         async save() {
             if (!this.form.name || !this.form.email) {
                 showToast('Имя и email обязательны');
                 return;
+            }
+            // Валидация телефона (если заполнен)
+            if (this.form.phone) {
+                const phoneDigits = this.form.phone.replace(/\D/g, '');
+                if (phoneDigits.length !== 11) {
+                    showToast('Введите корректный номер телефона (+7 (XXX) XXX-XX-XX)');
+                    return;
+                }
             }
             this.saving = true;
             try {
@@ -967,11 +1008,11 @@ const RepProfile = {
                 </div>
                 <div class="form-group">
                     <label>Должность</label>
-                    <input v-model="form.position" :disabled="!editing" placeholder="Например, HR-менеджер">
+                    <input :value="form.position" @input="onPositionInput" :disabled="!editing" placeholder="Например, HR-менеджер" maxlength="80">
                 </div>
                 <div class="form-group">
                     <label>Телефон</label>
-                    <input v-model="form.phone" :disabled="!editing">
+                    <input :value="form.phone" @input="onPhoneInput" :disabled="!editing" placeholder="+7 (___) ___-__-__" maxlength="18" type="tel">
                 </div>
                 <div v-if="editing" class="form-group">
                     <label>Новый пароль <small>(оставьте пустым, чтобы не менять)</small></label>

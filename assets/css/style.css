@@ -157,7 +157,7 @@ body {
     display: flex;
     gap: 1.75rem;
     align-items: flex-start;
-    min-height: 70vh;
+    min-height: 82vh;
 }
 
 
@@ -758,6 +758,11 @@ em, .accent {
     cursor: pointer;
 }
 .option:hover { border-color: var(--green-mid); background: var(--green-pale); }
+.option.selected {
+    border-color: var(--green-mid);
+    background: var(--green-pale);
+    box-shadow: 0 0 0 3px rgba(44,156,110,0.14);
+}
 .option label {
     display: flex;
     align-items: center;
@@ -1473,6 +1478,7 @@ html, body {
     footer { text-align: center; font-size: 0.78rem; padding: 0.75rem 1rem; }
 }
 
+
 .answers-block {
     margin-top: 1.5rem;
 }
@@ -1659,7 +1665,6 @@ html, body {
     .option-row .option-weight-select { flex: 1 1 100%; }
     .btn-remove-option { flex: 1 1 100%; justify-content: center; }
 }
-
 
 .input-error {
     border-color: #e05555 !important;
