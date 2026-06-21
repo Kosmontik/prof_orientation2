@@ -161,14 +161,15 @@ const RegisterPage = {
     data() {
         return {
             name: '', email: '', password: '', role: 'student',
+            agree: false, showPolicyModal: false,
             message: '', messageType: '',
             loading: false,
-            errors: { name: '', email: '', password: '' }
+            errors: { name: '', email: '', password: '', agree: '' }
         };
     },
     methods: {
         validate() {
-            this.errors = { name: '', email: '', password: '' };
+            this.errors = { name: '', email: '', password: '', agree: '' };
             let valid = true;
             if (!this.name.trim()) {
                 this.errors.name = 'Введите имя';
@@ -186,6 +187,10 @@ const RegisterPage = {
                 valid = false;
             } else if (this.password.length < 6) {
                 this.errors.password = 'Пароль должен содержать не менее 6 символов';
+                valid = false;
+            }
+            if (!this.agree) {
+                this.errors.agree = 'Необходимо согласие на обработку персональных данных';
                 valid = false;
             }
             return valid;
@@ -243,16 +248,36 @@ const RegisterPage = {
                         <option value="company_rep">Представитель компании</option>
                     </select>
                 </div>
+                <div class="form-group form-group--checkbox">
+                    <label class="checkbox-label">
+                        <input type="checkbox" v-model="agree" :class="{ 'input-error': errors.agree }">
+                        <span>Я согласен(а) на <a href="#" @click.prevent="showPolicyModal = true">обработку персональных данных</a></span>
+                    </label>
+                    <span v-if="errors.agree" class="field-error"><i class="fas fa-exclamation-circle"></i> {{ errors.agree }}</span>
+                </div>
                 <div v-if="message" :class="['form-message', 'form-message--' + messageType]">
                     <i :class="messageType === 'success' ? 'fas fa-check-circle' : 'fas fa-times-circle'"></i>
                     {{ message }}
                 </div>
-                <button class="btn" type="submit" :disabled="loading">
+                <button class="btn" type="submit" :disabled="loading || !agree">
                     <i v-if="loading" class="fas fa-spinner fa-spin"></i>
                     {{ loading ? 'Регистрация...' : 'Зарегистрироваться' }}
                 </button>
             </form>
             <p>Уже есть аккаунт? <router-link to="/login">Войдите</router-link></p>
+
+            <div v-if="showPolicyModal" class="modal" @click.self="showPolicyModal = false">
+                <div class="modal-content">
+                    <h3>Согласие на обработку персональных данных</h3>
+                    <p>Регистрируясь на портале, вы подтверждаете своё согласие на обработку оператором персональных данных (имени, адреса электронной почты, а также иных данных, указываемых в профиле и при прохождении тестов) в соответствии с Федеральным законом от 27.07.2006 № 152-ФЗ «О персональных данных».</p>
+                    <p>Цель обработки — предоставление доступа к функциям портала: подбор рекомендаций по профессиям, специальностям и учебным заведениям, организация связи с представителями компаний, а также информирование о результатах тестирования.</p>
+                    <p>Персональные данные хранятся и обрабатываются с применением необходимых организационных и технических мер защиты, не передаются третьим лицам, кроме случаев, предусмотренных законодательством РФ.</p>
+                    <p>Согласие действует до момента его отзыва. Вы можете отозвать согласие и потребовать удаления своих данных, направив запрос на адрес <a href="mailto:info@proforientation.ru">info@proforientation.ru</a>.</p>
+                    <div class="modal-actions">
+                        <button class="btn" @click="showPolicyModal = false">Понятно</button>
+                    </div>
+                </div>
+            </div>
         </div>
     `
 };
@@ -1973,7 +1998,6 @@ const App = {
                 </main>
             </div>
             <footer>© 2025 Профориентационный портал</footer>
-
             <!-- CONFIRM DIALOG -->
             <div class="confirm-overlay" v-if="confirmState.visible" @click.self="confirmAnswer(false)">
                 <div class="confirm-box" @click.stop>
